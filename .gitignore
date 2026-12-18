@@ -7,3 +7,4 @@ vendor/
 node_modules/
 storage/invoices/*.pdf
 apps/ai-engine/evals/dataset/pdfs/*.pdf
+apps/ai-engine/evals/eval_results.json
