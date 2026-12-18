@@ -1,6 +1,6 @@
 # AuditGate — Hybrid ERP & Applied AI Invoice Auditing Engine
 
-[![CI](https://github.com/joaooliveiradev2505/ledgerguard_ai_applied/actions/workflows/ci.yml/badge.svg)](https://github.com/joaooliveiradev2505/ledgerguard_ai_applied/actions/workflows/ci.yml)
+[![CI](https://github.com/joaooliveiradev2505/auditgate/actions/workflows/ci.yml/badge.svg)](https://github.com/joaooliveiradev2505/auditgate/actions/workflows/ci.yml)
 
 **AuditGate** is an Accounts Payable (AP) auditing system. It automates **Two-Way / Three-Way Matching** between unstructured PDF invoices and ERP Purchase Orders to catch overbilling, phantom line items, tax discrepancies and duplicate invoice payouts.
 
