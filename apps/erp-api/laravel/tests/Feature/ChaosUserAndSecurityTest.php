@@ -48,7 +48,7 @@ class ChaosUserAndSecurityTest extends TestCase
         Queue::fake();
 
         $po = PurchaseOrder::with('vendor')->where('po_number', 'PO-2026-0001')->firstOrFail();
-        $pdf = UploadedFile::fake()->createWithContent('NF-2026-1001.pdf', "%PDF-1.4\n%Valid LedgerGuard Invoice PDF\n%%EOF");
+        $pdf = UploadedFile::fake()->createWithContent('NF-2026-1001.pdf', "%PDF-1.4\n%Valid AuditGate Invoice PDF\n%%EOF");
 
         $uploadResponse = $this->postJson('/api/invoices', ['file' => $pdf]);
         $this->trace('CASE_1_UPLOAD', [

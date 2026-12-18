@@ -8,7 +8,7 @@ from app.security import require_valid_hmac, sign_payload
 from app.services.llm_auditor import AuditOrchestrator
 from app.services.pdf_extractor import extract_text_from_source
 
-app = FastAPI(title="LedgerGuard AI Engine", version="0.3.0")
+app = FastAPI(title="AuditGate AI Engine", version="0.3.0")
 
 
 def execute_audit_and_send_webhook(payload: AuditRequest, idempotency_key: str) -> None:

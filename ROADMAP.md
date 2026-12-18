@@ -1,4 +1,4 @@
-# Roadmap de Execução — LedgerGuard AI
+# Roadmap de Execução — AuditGate
 
 ## Fase 1: Core ERP & Banco de Dados (Laravel 13) — ✅ Concluída
 - [x] Criar migrations, models e relacionamentos (`Vendor`, `PurchaseOrder`, `PurchaseOrderItem`, `Invoice`, `AuditRun`, `AuditDiscrepancy`).
@@ -35,6 +35,7 @@
 - [x] **Download Seguro no FastAPI:** Streaming em memória via Presigned URL com allowlist anti-SSRF (`ALLOWED_DOCUMENT_HOSTS`), teto de 10 MB e validação de header `%PDF-`.
 - [x] **Tool Calling Resiliente (`httpx` + `tenacity`):** Connection pooling, timeouts granulares (`connect=2s`, `read=5s`), exponential backoff + jitter apenas em falhas transitórias (`429`/`5xx`/rede) e orçamento máximo de tempo (`stop_before_delay(8s)`).
 - [x] **Fail Closed & Ponte Laravel -> FastAPI:** Degradação segura para `human_review` se o ERP ficar indisponível + `connectTimeout(3)->timeout(5)->retry(2, 500)` no job do Laravel.
+- [x] **Rebrand do Projeto:** Atualização da identidade do sistema para **AuditGate**.
 
 ## Fase 5: Interface de Operação & Observabilidade (Vue 3 + Tailwind) — ⏳ Pendente
 - [ ] Endpoints de leitura e ação humana no Laravel (`GET /api/invoices`, `POST /api/invoices/{id}/review`, `GET /api/dashboard/metrics`).

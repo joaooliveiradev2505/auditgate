@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Automated Evals Suite Runner — LedgerGuard AI
+Automated Evals Suite Runner — AuditGate
 Executa os 18 casos do Golden Dataset (PDFs reais) contra o AuditOrchestrator e mede:
 - Schema Adherence Rate (%)
 - Decision Accuracy (%)
@@ -163,7 +163,7 @@ def run_evaluation_suite() -> dict[str, Any]:
     RESULTS_JSON_PATH.write_text(json.dumps(summary_payload, indent=2), encoding="utf-8")
 
     md_lines = [
-        "# LedgerGuard AI — Automated Evals Benchmark Report",
+        "# AuditGate — Automated Evals Benchmark Report",
         "",
         f"- **Dataset Size:** {metrics['total_cases']} synthetic invoice PDFs (6 risk categories)",
         f"- **Engine / Model Evaluated:** `{metrics['model_evaluated']}`",
@@ -200,7 +200,7 @@ def main() -> None:
     summary = run_evaluation_suite()
     m = summary["metrics"]
     print("\n" + "=" * 68)
-    print("LEDGERGUARD AI — GOLDEN DATASET EVALS SUITE")
+    print("AUDITGATE — GOLDEN DATASET EVALS SUITE")
     print("=" * 68)
     print(f"  Cases Evaluated            : {m['total_cases']} PDFs ({m['model_evaluated']})")
     print(f"  Schema Adherence Rate      : {m['schema_adherence_rate_pct']:.2f}%")

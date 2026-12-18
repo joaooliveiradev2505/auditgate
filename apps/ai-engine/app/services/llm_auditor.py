@@ -9,7 +9,7 @@ from app.schemas import AuditDiscrepancySchema, AuditResultSchema, DecisionType,
 from app.services.deterministic_matcher import evaluate_discrepancies_and_decision
 from app.tools.erp_client import ErpToolClient, ErpToolError, get_shared_erp_client
 
-logger = logging.getLogger("ledgerguard.orchestrator")
+logger = logging.getLogger("auditgate.orchestrator")
 
 # Confidence cap applied when ERP tools could not be consulted (fail closed -> never auto_approve).
 DEGRADED_CONFIDENCE_CAP = 0.5

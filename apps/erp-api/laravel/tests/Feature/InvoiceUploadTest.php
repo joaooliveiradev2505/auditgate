@@ -21,7 +21,7 @@ class InvoiceUploadTest extends TestCase
         Storage::fake('local');
         Queue::fake();
 
-        $pdf = UploadedFile::fake()->createWithContent('invoice.pdf', "%PDF-1.4\n%LedgerGuard test invoice\n%%EOF");
+        $pdf = UploadedFile::fake()->createWithContent('invoice.pdf', "%PDF-1.4\n%AuditGate test invoice\n%%EOF");
 
         $response = $this->postJson('/api/invoices', ['file' => $pdf]);
 

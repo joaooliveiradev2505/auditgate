@@ -11,7 +11,7 @@ import httpx
 from app.config import Settings, get_settings
 from app.resilience import RetryPolicy, attempts_made, build_retrying, is_retryable_error
 
-logger = logging.getLogger("ledgerguard.erp_client")
+logger = logging.getLogger("auditgate.erp_client")
 
 
 class ErpToolError(Exception):

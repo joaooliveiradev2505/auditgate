@@ -1,10 +1,10 @@
-# LedgerGuard AI — Hybrid ERP & Applied AI Invoice Auditing Engine
+# AuditGate — Hybrid ERP & Applied AI Invoice Auditing Engine
 
 [![CI](https://github.com/joaooliveiradev2505/ledgerguard_ai_applied/actions/workflows/ci.yml/badge.svg)](https://github.com/joaooliveiradev2505/ledgerguard_ai_applied/actions/workflows/ci.yml)
 
-**LedgerGuard AI** is an Accounts Payable (AP) auditing system. It automates **Two-Way / Three-Way Matching** between unstructured PDF invoices and ERP Purchase Orders to catch overbilling, phantom line items, tax discrepancies and duplicate invoice payouts.
+**AuditGate** is an Accounts Payable (AP) auditing system. It automates **Two-Way / Three-Way Matching** between unstructured PDF invoices and ERP Purchase Orders to catch overbilling, phantom line items, tax discrepancies and duplicate invoice payouts.
 
-It is not a generic "chat-with-PDF" wrapper. LedgerGuard AI keeps three concerns separate: **semantic extraction (LLMs)**, **exact financial math (`Decimal`)** and **transactional state machines**. Services are decoupled via **S3/MinIO presigned URLs**, resilient **`httpx` + `tenacity` Tool Calling** (granular timeouts, exponential backoff + jitter, hard time budget and fail-closed degradation), and **idempotent webhooks signed with HMAC-SHA256**.
+It is not a generic "chat-with-PDF" wrapper. AuditGate keeps three concerns separate: **semantic extraction (LLMs)**, **exact financial math (`Decimal`)** and **transactional state machines**. Services are decoupled via **S3/MinIO presigned URLs**, resilient **`httpx` + `tenacity` Tool Calling** (granular timeouts, exponential backoff + jitter, hard time budget and fail-closed degradation), and **idempotent webhooks signed with HMAC-SHA256**.
 
 ---
 
@@ -106,7 +106,7 @@ POST /api/invoices ──► processing ──► (AI Engine audit) ──► au
 
 ### Automated evals (golden dataset benchmark)
 
-LedgerGuard AI includes an automated **18-PDF golden dataset** (`apps/ai-engine/evals/`). It covers clean invoices, unit price inflation, phantom items, quantity overruns, tax/arithmetic mismatches, missing POs and duplicate invoices.
+AuditGate includes an automated **18-PDF golden dataset** (`apps/ai-engine/evals/`). It covers clean invoices, unit price inflation, phantom items, quantity overruns, tax/arithmetic mismatches, missing POs and duplicate invoices.
 
 | Metric | Latest Score | CI Gate |
 | :--- | :---: | :---: |
@@ -123,7 +123,7 @@ Full breakdown: [`apps/ai-engine/evals/eval_report.md`](apps/ai-engine/evals/eva
 ## Repository Structure (Monorepo)
 
 ```text
-ledgerguard-ai/
+auditgate/
 ├── apps/
 │   ├── erp-api/laravel/     # Core ERP, S3/local storage, queues, Tool API & webhooks (PHP 8.3 / Laravel 13)
 │   └── ai-engine/           # FastAPI audit service, tenacity resilience, ERP tools & evals (Python 3.12)

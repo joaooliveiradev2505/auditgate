@@ -112,7 +112,7 @@ def test_presigned_url_extraction_and_ssrf_protection() -> None:
     settings = Settings(allowed_document_hosts=("minio", "*.amazonaws.com"), allow_local_file_paths=False)
 
     text = extract_text_from_source(
-        file_url="http://minio:9000/ledgerguard-invoices/invoices/inv-777.pdf?X-Amz-Signature=abc",
+        file_url="http://minio:9000/auditgate-invoices/invoices/inv-777.pdf?X-Amz-Signature=abc",
         settings=settings,
         transport=httpx.MockTransport(s3_handler),
     )

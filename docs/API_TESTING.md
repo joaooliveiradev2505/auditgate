@@ -1,4 +1,4 @@
-# API Testing Report — LedgerGuard AI (ERP API)
+# API Testing Report — AuditGate (ERP API)
 
 > Suite: [`tests/Feature/ChaosUserAndSecurityTest.php`](../apps/erp-api/laravel/tests/Feature/ChaosUserAndSecurityTest.php)
 > Runtime: PHPUnit 12.5 · PHP 8.3 · SQLite in-memory · Last run: 2026-12-18
