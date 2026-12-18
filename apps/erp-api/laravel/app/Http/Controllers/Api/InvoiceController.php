@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Jobs\DispatchInvoiceAuditJob;
 use App\Models\Invoice;
+use App\Rules\PdfMagicBytes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -14,7 +15,14 @@ class InvoiceController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
-            'file' => ['required', 'file', 'mimes:pdf', 'max:10240'],
+            'file' => [
+                'required',
+                'file',
+                'max:10240',
+                'mimes:pdf',
+                'mimetypes:application/pdf',
+                new PdfMagicBytes(),
+            ],
         ]);
 
         $path = $request->file('file')->store('invoices');
