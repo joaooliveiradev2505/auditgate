@@ -78,7 +78,48 @@ class InvoiceUploadTest extends TestCase
             return $request->url() === 'http://ai-engine.test/v1/audits/process'
                 && $request->hasHeader('X-Signature', $expectedSignature)
                 && $request->hasHeader('X-Idempotency-Key', $invoice->idempotency_key)
-                && ($decoded['invoice_id'] ?? null) === $invoice->id;
+                && ($decoded['invoice_id'] ?? null) === $invoice->id
+                && isset($decoded['file_path'])
+                && ! isset($decoded['file_url']);
+        });
+    }
+
+    public function test_dispatch_job_sends_presigned_s3_url_and_retries_transient_502(): void
+    {
+        Storage::fake('s3');
+        config([
+            'filesystems.invoices_disk'         => 's3',
+            'filesystems.disks.s3.driver'       => 's3',
+            'filesystems.presigned_ttl_minutes' => 15,
+            'services.ai_engine.url'            => 'http://ai-engine.test',
+            'services.ai_engine.hmac_secret'    => 'super-secret-hmac-key',
+            'services.ai_engine.retry_times'    => 2,
+            'services.ai_engine.retry_sleep_ms' => 10,
+        ]);
+
+        Storage::disk('s3')->put('invoices/cloud-doc.pdf', "%PDF-1.4\n%Cloud Invoice\n%%EOF");
+
+        Http::fakeSequence()
+            ->push(['detail' => 'Bad Gateway'], 502)
+            ->push(['accepted' => true], 202);
+
+        $invoice = Invoice::create([
+            'file_path'       => 'invoices/cloud-doc.pdf',
+            'status'          => 'processing',
+            'idempotency_key' => 'uuid-s3-presigned-001',
+        ]);
+
+        (new DispatchInvoiceAuditJob($invoice))->handle();
+
+        Http::assertSentCount(2);
+        Http::assertSent(function (HttpClientRequest $request) use ($invoice) {
+            $decoded = json_decode($request->body(), true);
+            $expectedSignature = hash_hmac('sha256', $request->body(), 'super-secret-hmac-key');
+
+            return $request->hasHeader('X-Signature', $expectedSignature)
+                && ($decoded['invoice_id'] ?? null) === $invoice->id
+                && ! empty($decoded['file_url'])
+                && ! isset($decoded['file_path']);
         });
     }
 }

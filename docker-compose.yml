@@ -16,6 +16,33 @@ services:
     ports:
       - "6379:6379"
 
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-ledgerguard}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-ledgerguard-secret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 $${AWS_ACCESS_KEY_ID:-ledgerguard} $${AWS_SECRET_ACCESS_KEY:-ledgerguard-secret}; do sleep 1; done;
+      mc mb --ignore-existing local/$${AWS_BUCKET:-ledgerguard-invoices};
+      exit 0;
+      "
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-ledgerguard}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-ledgerguard-secret}
+      AWS_BUCKET: ${AWS_BUCKET:-ledgerguard-invoices}
+
   ai-engine:
     build:
       context: ./apps/ai-engine
@@ -25,9 +52,10 @@ services:
       - "8001:8000"
     volumes:
       - ./apps/ai-engine:/app
-      - ./storage/invoices:/app/storage/invoices
     depends_on:
       - redis
+      - minio
 
 volumes:
   mysql_data:
+  minio_data:

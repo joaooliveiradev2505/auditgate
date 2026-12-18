@@ -40,8 +40,12 @@ return [
     ],
 
     'ai_engine' => [
-        'url'           => env('AI_ENGINE_URL', 'http://127.0.0.1:8001'),
-        'hmac_secret'   => env('WEBHOOK_HMAC_SECRET')
+        'url'             => env('AI_ENGINE_URL', 'http://127.0.0.1:8001'),
+        'hmac_secret'     => env('WEBHOOK_HMAC_SECRET'),
+        'connect_timeout' => (int) env('AI_ENGINE_CONNECT_TIMEOUT', 3),
+        'timeout'         => (int) env('AI_ENGINE_TIMEOUT', 5),
+        'retry_times'     => (int) env('AI_ENGINE_RETRY_TIMES', 2),
+        'retry_sleep_ms'  => (int) env('AI_ENGINE_RETRY_SLEEP_MS', 500),
     ],
 
 ];

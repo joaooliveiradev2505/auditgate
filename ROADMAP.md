@@ -30,6 +30,12 @@
 - [x] Upload mais rígido: regra `PdfMagicBytes` (assinatura `%PDF-`) + `mimetypes:application/pdf`.
 - [x] Relatório com logs capturados em `docs/API_TESTING.md`.
 
+## Fase 4.2: Desacoplamento Cloud-Native & Resiliência de Integração — ✅ Concluída
+- [x] **Object Storage (S3 / MinIO):** Disco `INVOICES_DISK` configurável no Laravel gerando **Presigned URLs** temporárias no `DispatchInvoiceAuditJob` (eliminando acoplamento de volume compartilhado entre containers).
+- [x] **Download Seguro no FastAPI:** Streaming em memória via Presigned URL com allowlist anti-SSRF (`ALLOWED_DOCUMENT_HOSTS`), teto de 10 MB e validação de header `%PDF-`.
+- [x] **Tool Calling Resiliente (`httpx` + `tenacity`):** Connection pooling, timeouts granulares (`connect=2s`, `read=5s`), exponential backoff + jitter apenas em falhas transitórias (`429`/`5xx`/rede) e orçamento máximo de tempo (`stop_before_delay(8s)`).
+- [x] **Fail Closed & Ponte Laravel -> FastAPI:** Degradação segura para `human_review` se o ERP ficar indisponível + `connectTimeout(3)->timeout(5)->retry(2, 500)` no job do Laravel.
+
 ## Fase 5: Interface de Operação & Observabilidade (Vue 3 + Tailwind) — ⏳ Pendente
 - [ ] Endpoints de leitura e ação humana no Laravel (`GET /api/invoices`, `POST /api/invoices/{id}/review`, `GET /api/dashboard/metrics`).
 - [ ] **Tela de Upload & Lista de Notas:** Status (`processing`, `auto_approved`, `needs_review`, `rejected`, `approved_by_human`).
@@ -40,7 +46,7 @@
 - [ ] Criar `apps/erp-api/Dockerfile` multi-stage para PHP 8.3-FPM + extensões (`pdo_mysql`, `redis`, `pcntl`).
 - [ ] Configurar container `nginx` dedicado servindo o Laravel + build estático do Vue 3.
 - [ ] Separar os **3 pilares do Laravel** usando a mesma imagem no `docker-compose.yml`: `nginx`, `erp-api` (PHP-FPM) e `erp-queue` (`php artisan queue:work redis`).
-- [ ] Conectar a rede interna entre containers (`mysql`, `redis`, `erp-api`, `erp-queue`, `ai-engine`) via DNS do Compose + volume compartilhado `storage/invoices`.
+- [ ] Conectar a rede interna entre containers (`mysql`, `redis`, `minio`, `erp-api`, `erp-queue`, `ai-engine`) via DNS do Compose usando Object Storage (`minio`) por Presigned URL.
 - [ ] Validar subida limpa de ponta a ponta em 1 comando (`docker compose up -d --build`) + healthchecks.
 
 ## Fase 7: Polimento Final para o Mercado Internacional — ⏳ Pendente

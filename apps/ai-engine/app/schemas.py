@@ -1,6 +1,6 @@
 from decimal import Decimal
 from typing import Any, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 DiscrepancyType = Literal[
     "price_mismatch",
@@ -16,8 +16,15 @@ DecisionType = Literal["auto_approve", "human_review", "auto_reject"]
 
 class AuditRequest(BaseModel):
     invoice_id: int
-    file_path: str
+    file_url: str | None = None
+    file_path: str | None = None
     callback_url: str
+
+    @model_validator(mode="after")
+    def require_document_source(self) -> "AuditRequest":
+        if not self.file_url and not self.file_path:
+            raise ValueError("Either 'file_url' (presigned URL) or 'file_path' must be provided.")
+        return self
 
 
 class ExtractedLineItem(BaseModel):
