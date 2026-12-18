@@ -2,8 +2,8 @@ services:
   mysql:
     image: mysql:8.0
     environment:
-      MYSQL_DATABASE: ${DB_DATABASE:-ledgerguard}
-      MYSQL_USER: ${DB_USERNAME:-ledgerguard}
+      MYSQL_DATABASE: ${DB_DATABASE:-auditgate}
+      MYSQL_USER: ${DB_USERNAME:-auditgate}
       MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
     ports:
@@ -16,6 +16,33 @@ services:
     ports:
       - "6379:6379"
 
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-auditgate}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-auditgate-secret}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 $${AWS_ACCESS_KEY_ID:-auditgate} $${AWS_SECRET_ACCESS_KEY:-auditgate-secret}; do sleep 1; done;
+      mc mb --ignore-existing local/$${AWS_BUCKET:-auditgate-invoices};
+      exit 0;
+      "
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-auditgate}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-auditgate-secret}
+      AWS_BUCKET: ${AWS_BUCKET:-auditgate-invoices}
+
   ai-engine:
     build:
       context: ./apps/ai-engine
@@ -25,9 +52,10 @@ services:
       - "8001:8000"
     volumes:
       - ./apps/ai-engine:/app
-      - ./storage/invoices:/app/storage/invoices
     depends_on:
       - redis
+      - minio
 
 volumes:
   mysql_data:
+  minio_data:

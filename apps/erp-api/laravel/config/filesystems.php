@@ -17,6 +17,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Invoices Storage Disk & Presigned URL TTL
+    |--------------------------------------------------------------------------
+    |
+    | Local dev defaults to 'local'. Production / Docker with MinIO or AWS S3
+    | sets INVOICES_DISK=s3 so DispatchInvoiceAuditJob passes a temporary
+    | presigned URL instead of coupling containers through a shared host volume.
+    |
+    */
+
+    'invoices_disk' => env('INVOICES_DISK', env('FILESYSTEM_DISK', 'local')),
+    'presigned_ttl_minutes' => (int) env('INVOICES_PRESIGNED_TTL_MINUTES', 15),
+
+    /*
+    |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------
     |

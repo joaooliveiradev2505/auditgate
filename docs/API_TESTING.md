@@ -1,8 +1,8 @@
-# API Testing Report — LedgerGuard AI (ERP API)
+# API Testing Report — AuditGate (ERP API)
 
 > Suite: [`tests/Feature/ChaosUserAndSecurityTest.php`](../apps/erp-api/laravel/tests/Feature/ChaosUserAndSecurityTest.php)
 > Runtime: PHPUnit 12.5 · PHP 8.3 · SQLite in-memory · Last run: 2026-12-18
-> Result: **6 tests · 43 assertions · all passing** (full Laravel suite: **17 tests · 102 assertions**)
+> Result: **6 tests · 43 assertions · all passing** (full Laravel suite: **18 tests · 104 assertions**)
 
 This suite checks the ERP API against realistic usage: one happy path, one intentional failure, three cases of user error or integration failure, and a set of security checks. Each step writes a structured log line to `STDERR` and to `storage/logs/laravel.log`.
 

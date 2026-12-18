@@ -2,18 +2,23 @@ import uuid
 import httpx
 from fastapi import BackgroundTasks, Depends, FastAPI, Header
 from app.config import get_settings
+from app.resilience import RetryPolicy, build_retrying
 from app.schemas import AuditRequest, AuditWebhookPayload
 from app.security import require_valid_hmac, sign_payload
 from app.services.llm_auditor import AuditOrchestrator
-from app.services.pdf_extractor import extract_text_from_pdf
+from app.services.pdf_extractor import extract_text_from_source
 
-app = FastAPI(title="LedgerGuard AI Engine", version="0.2.0")
+app = FastAPI(title="AuditGate AI Engine", version="0.3.0")
 
 
 def execute_audit_and_send_webhook(payload: AuditRequest, idempotency_key: str) -> None:
     """Executa o pipeline completo e devolve o resultado assinado com HMAC-SHA256 ao Laravel."""
     settings = get_settings()
-    raw_text = extract_text_from_pdf(payload.file_path)
+    raw_text = extract_text_from_source(
+        file_url=payload.file_url,
+        file_path=payload.file_path,
+        settings=settings,
+    )
 
     orchestrator = AuditOrchestrator(settings=settings)
     result, extracted = orchestrator.run_audit(raw_text)
@@ -30,17 +35,24 @@ def execute_audit_and_send_webhook(payload: AuditRequest, idempotency_key: str) 
     raw_json = webhook_data.model_dump_json().encode("utf-8")
     signature = sign_payload(raw_json, settings.webhook_hmac_secret)
 
-    with httpx.Client(timeout=15.0) as client:
-        client.post(
-            payload.callback_url,
-            content=raw_json,
-            headers={
-                "Content-Type": "application/json",
-                "Accept": "application/json",
-                "X-Signature": signature,
-                "X-Idempotency-Key": idempotency_key,
-            },
-        ).raise_for_status()
+    callback_timeout = httpx.Timeout(connect=2.0, read=10.0, write=5.0, pool=2.0)
+    callback_policy = RetryPolicy(max_attempts=3, backoff_initial_s=0.5, backoff_max_s=4.0, total_budget_s=15.0)
+
+    with httpx.Client(timeout=callback_timeout) as client:
+
+        def _deliver() -> None:
+            client.post(
+                payload.callback_url,
+                content=raw_json,
+                headers={
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                    "X-Signature": signature,
+                    "X-Idempotency-Key": idempotency_key,
+                },
+            ).raise_for_status()
+
+        build_retrying(callback_policy)(_deliver)
 
 
 @app.get("/health")

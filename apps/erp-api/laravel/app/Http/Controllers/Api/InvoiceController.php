@@ -25,7 +25,8 @@ class InvoiceController extends Controller
             ],
         ]);
 
-        $path = $request->file('file')->store('invoices');
+        $disk = (string) config('filesystems.invoices_disk', 'local');
+        $path = $request->file('file')->store('invoices', $disk);
 
         $invoice = Invoice::create([
             'file_path'       => $path,

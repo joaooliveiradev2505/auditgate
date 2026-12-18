@@ -1,8 +1,3 @@
-# Core ERP & Orchestrator (Laravel 11)
+# AuditGate — Core ERP & Orchestrator (Laravel 13)
 
-Para inicializar o Laravel 11 aqui dentro:
-
-```bash
-cd apps/erp-api
-composer create-project laravel/laravel .
-```
+Core ERP, fila assíncrona de auditoria, Tool API interna e receptor de webhooks idempotente (`HMAC-SHA256`) em `apps/erp-api/laravel/`.

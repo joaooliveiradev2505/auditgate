@@ -1,4 +1,4 @@
-# LedgerGuard AI — Automated Evals Benchmark Report
+# AuditGate — Automated Evals Benchmark Report
 
 - **Dataset Size:** 18 synthetic invoice PDFs (6 risk categories)
 - **Engine / Model Evaluated:** `heuristic-local-v1`

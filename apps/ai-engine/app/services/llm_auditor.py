@@ -1,12 +1,18 @@
 import json
+import logging
 import re
 import time
 from decimal import Decimal
 from typing import Any
 from app.config import Settings, get_settings
-from app.schemas import AuditResultSchema, ExtractedInvoice, ExtractedLineItem
+from app.schemas import AuditDiscrepancySchema, AuditResultSchema, DecisionType, ExtractedInvoice, ExtractedLineItem
 from app.services.deterministic_matcher import evaluate_discrepancies_and_decision
-from app.tools.erp_client import ErpToolClient
+from app.tools.erp_client import ErpToolClient, ErpToolError, get_shared_erp_client
+
+logger = logging.getLogger("auditgate.orchestrator")
+
+# Confidence cap applied when ERP tools could not be consulted (fail closed -> never auto_approve).
+DEGRADED_CONFIDENCE_CAP = 0.5
 
 # Tabela aproximada de preço por 1M tokens (USD) para observabilidade FinOps
 MODEL_PRICING_PER_1M: dict[str, tuple[float, float]] = {
@@ -86,7 +92,7 @@ class AuditOrchestrator:
 
     def __init__(self, erp_client: ErpToolClient | None = None, settings: Settings | None = None):
         self.settings = settings or get_settings()
-        self.erp_client = erp_client or ErpToolClient(self.settings)
+        self.erp_client = erp_client or get_shared_erp_client(self.settings)
 
     def _extract_with_openai(self, raw_text: str) -> tuple[ExtractedInvoice, float, int, int]:
         from openai import OpenAI
@@ -151,30 +157,45 @@ class AuditOrchestrator:
             extracted, confidence = heuristic_extract_invoice(raw_text)
             model_used = "heuristic-local-v1"
 
-        # Tool Calling contra o Core ERP (Laravel)
+        # Tool Calling contra o Core ERP (Laravel). Fail closed: se o ERP não responder dentro do
+        # orçamento de tempo/retries, a nota vai para revisão humana (nunca auto_approve sem checagens).
         dup_info: dict[str, Any] | None = None
-        if extracted.vendor_tax_id and extracted.invoice_number:
-            dup_info = self.erp_client.check_duplicate_invoice(extracted.vendor_tax_id, extracted.invoice_number)
-
         po_data: dict[str, Any] | None = None
-        if extracted.po_number:
-            po_data = self.erp_client.get_purchase_order(extracted.po_number)
+        tools_error: ErpToolError | None = None
+        try:
+            if extracted.vendor_tax_id and extracted.invoice_number:
+                dup_info = self.erp_client.check_duplicate_invoice(extracted.vendor_tax_id, extracted.invoice_number)
+            if extracted.po_number:
+                po_data = self.erp_client.get_purchase_order(extracted.po_number)
+        except ErpToolError as exc:
+            tools_error = exc
+            logger.warning("ERP tools unavailable, failing closed to human_review: %s", exc)
 
-        discrepancies, decision = evaluate_discrepancies_and_decision(
-            extracted=extracted,
-            po_data=po_data,
-            duplicate_check=dup_info,
-            base_confidence=confidence,
-        )
+        discrepancies: list[AuditDiscrepancySchema]
+        decision: DecisionType
+        if tools_error is not None:
+            discrepancies, decision = [], "human_review"
+            confidence = min(confidence, DEGRADED_CONFIDENCE_CAP)
+        else:
+            discrepancies, decision = evaluate_discrepancies_and_decision(
+                extracted=extracted,
+                po_data=po_data,
+                duplicate_check=dup_info,
+                base_confidence=confidence,
+            )
 
         latency_ms = int((time.perf_counter() - started) * 1000)
         cost_usd = _estimate_cost(model_used, in_tok, out_tok)
 
-        summary = (
-            f"Matched cleanly against {extracted.po_number} with zero discrepancies."
-            if not discrepancies
-            else f"Detected {len(discrepancies)} discrepancy(ies) across invoice {extracted.invoice_number or 'N/A'}."
-        )
+        if tools_error is not None:
+            summary = (
+                f"ERP tools unavailable ({type(tools_error).__name__}: {tools_error}). "
+                "Duplicate check and PO matching were not performed; manual review required."
+            )
+        elif not discrepancies:
+            summary = f"Matched cleanly against {extracted.po_number} with zero discrepancies."
+        else:
+            summary = f"Detected {len(discrepancies)} discrepancy(ies) across invoice {extracted.invoice_number or 'N/A'}."
 
         result = AuditResultSchema(
             model_used=model_used,
