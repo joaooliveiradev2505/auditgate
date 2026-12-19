@@ -5,6 +5,8 @@ __pycache__/
 .pytest_cache/
 vendor/
 node_modules/
+apps/web/dist/
 storage/invoices/*.pdf
 apps/ai-engine/evals/dataset/pdfs/*.pdf
 apps/ai-engine/evals/eval_results.json
+*.tsbuildinfo
