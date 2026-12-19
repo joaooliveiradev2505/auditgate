@@ -37,11 +37,12 @@
 - [x] **Fail Closed & Ponte Laravel -> FastAPI:** Degradação segura para `human_review` se o ERP ficar indisponível + `connectTimeout(3)->timeout(5)->retry(2, 500)` no job do Laravel.
 - [x] **Rebrand do Projeto:** Atualização da identidade do sistema para **AuditGate**.
 
-## Fase 5: Interface de Operação & Observabilidade (Vue 3 + Tailwind) — ⏳ Pendente
-- [ ] Endpoints de leitura e ação humana no Laravel (`GET /api/invoices`, `POST /api/invoices/{id}/review`, `GET /api/dashboard/metrics`).
-- [ ] **Tela de Upload & Lista de Notas:** Status (`processing`, `auto_approved`, `needs_review`, `rejected`, `approved_by_human`).
-- [ ] **Fila Human-in-the-Loop (HITL):** Visão lado a lado (Pedido de Compra vs. Nota + `evidence_quote`) com botões *Approve* / *Reject*.
-- [ ] **Dashboard FinOps de IA:** Economia financeira protegida, custo total de LLM, latência média e taxa de fallback.
+## Fase 5: Interface de Operação & Observabilidade (Vue 3 + Tailwind) — ✅ Concluída
+- [x] Endpoints de leitura e ação humana no Laravel (`GET /api/invoices`, `GET /api/invoices/{id}`, `GET /api/invoices/{id}/file`, `POST /api/invoices/{id}/review`, `GET /api/dashboard/metrics`, `GET /api/purchase-orders`, `GET /api/vendors`).
+- [x] **Design System Eye-Comfort:** Tema Claro Nude Quente (`#F4EFE8`) e Tema Escuro Grafite Fosco (`#1C1E21`) com persistência em `localStorage`, `JetBrains Mono` e `tabular-nums` (`docs/FRONTEND_DESIGN_SPEC.md`).
+- [x] **Tela de Upload & Lista de Notas (`/`):** Modal drag-and-drop, filtros por status (`processing`, `auto_approved`, `needs_review`, `rejected`, `approved_by_human`), busca global, exportação CSV e polling automático.
+- [x] **Fila Human-in-the-Loop (`/invoices/:id`):** Visão lado a lado estilo *GitHub PR Diff* (Pedido de Compra vs. Nota + `evidence_quote` literal), visualização de PDF e botões *Approve* / *Reject* com trava de imutabilidade.
+- [x] **Dashboard FinOps de IA:** Protected Savings, custo total de LLM + distribuição de provedores, gráfico Dual-Axis *Latency vs. Cumulative Cost* e Donut *Audit Pipeline Breakdown*.
 
 ## Fase 6: Dockerização Completa Multi-Container (Hands-on DevOps) — ⏳ Pendente
 - [ ] Criar `apps/erp-api/Dockerfile` multi-stage para PHP 8.3-FPM + extensões (`pdo_mysql`, `redis`, `pcntl`).

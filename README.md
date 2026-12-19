@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.png">
+    <img src="docs/assets/logo.png" alt="AuditGate Logo" width="210">
+  </picture>
+</p>
+
 # AuditGate — Hybrid ERP & Applied AI Invoice Auditing Engine
 
 [![CI](https://github.com/joaooliveiradev2505/auditgate/actions/workflows/ci.yml/badge.svg)](https://github.com/joaooliveiradev2505/auditgate/actions/workflows/ci.yml)
@@ -18,8 +25,8 @@ It is not a generic "chat-with-PDF" wrapper. AuditGate keeps three concerns sepa
 | 4 | Evals suite & CI (18-PDF golden dataset, eval gate on every push) | ✅ Done |
 | 4.1 | API test & security suite (user-error cases, MITM, SQLi, auth bypass, `%PDF-` signature validation) | ✅ Done |
 | 4.2 | Cloud-native decoupling & resilience (S3/MinIO presigned URLs + SSRF guard, `tenacity` retries + time budget + fail closed) | ✅ Done |
-| 5 | Operator UI (Vue 3 + Tailwind): invoice list, HITL review queue, FinOps dashboard | ⏳ Next |
-| 6 | Full multi-container Docker setup (PHP-FPM, nginx, queue worker, healthchecks) | ⏳ Pending |
+| 5 | Operator UI (Vue 3 + Pinia + Tailwind): FinOps Mission Control, upload queue & PR-diff HITL review | ✅ Done |
+| 6 | Full multi-container Docker setup (PHP-FPM, nginx, queue worker, healthchecks) | ⏳ Next |
 | 7 | Final polish (one-command setup, HITL demo GIF, DoD checklist) | ⏳ Pending |
 
 ---
@@ -27,7 +34,7 @@ It is not a generic "chat-with-PDF" wrapper. AuditGate keeps three concerns sepa
 ## Architecture Overview
 
 ```text
-[Frontend: Vue 3 + Pinia + Tailwind]          (Phase 5 — planned)
+[Frontend: Vue 3 + Pinia + Tailwind]   (Eye-Comfort Light Nude / Dark Graphite)
                  │
                  ▼ (REST API)
 +-------------------------------------------------------+
@@ -75,13 +82,19 @@ It is not a generic "chat-with-PDF" wrapper. AuditGate keeps three concerns sepa
 
 ```text
 POST /api/invoices ──► processing ──► (AI Engine audit) ──► auto_approved
-     (202 Accepted)                                    ├──► needs_review ──► approved_by_human (Phase 5)
+     (202 Accepted)                                    ├──► needs_review ──► approved_by_human (locked)
                                                        └──► rejected
 ```
 
 | Endpoint | Auth | Purpose |
 | :--- | :--- | :--- |
-| `POST /api/invoices` | — (Sanctum planned in Phase 5) | Upload a PDF invoice (max 10 MB) and queue the audit |
+| `GET /api/dashboard/metrics` | — | FinOps KPIs, pipeline breakdown & 30-day cost/latency series |
+| `GET /api/invoices` | — | Paginated & filterable Live Invoice Audit Queue |
+| `POST /api/invoices` | — | Upload a PDF invoice (max 10 MB) and queue the audit |
+| `GET /api/invoices/{id}` | — | Forensic detail: PO items, extracted payload, audit runs & discrepancies |
+| `GET /api/invoices/{id}/file` | — | Stream local PDF or redirect (`302`) to S3/MinIO presigned URL |
+| `POST /api/invoices/{id}/review` | — | Human HITL decision (`approve` / `reject`) with immutability lock (`409`) |
+| `GET /api/purchase-orders` / `GET /api/vendors` | — | ERP master data catalogs for the operator console |
 | `POST /api/webhooks/audit-completed` | `X-Signature` (HMAC-SHA256) + `X-Idempotency-Key` | Receive the AI Engine result |
 | `GET /api/internal/purchase-orders/{poNumber}` | `X-Internal-Token` | Tool: PO with vendor and line items |
 | `GET /api/internal/invoices/check-duplicate` | `X-Internal-Token` | Tool: duplicate invoice detection |
@@ -96,8 +109,9 @@ POST /api/invoices ──► processing ──► (AI Engine audit) ──► au
 
 | Suite | Tool | Coverage | Result |
 | :--- | :--- | :--- | :-: |
-| ERP API (`apps/erp-api/laravel/tests`) | PHPUnit 12 | Upload, S3 presigned URLs & retry, Tool API, webhook HMAC & idempotency, user-error & security suite | **18 tests · 104 assertions** ✅ |
+| ERP API (`apps/erp-api/laravel/tests`) | PHPUnit 12 | Upload, S3 presigned URLs & retry, Tool API, FinOps & HITL review endpoints, webhook HMAC & idempotency, security suite | **23 tests · 165 assertions** ✅ |
 | AI Engine (`apps/ai-engine/tests`) | Pytest | Audit pipeline, `tenacity` retries, fail-closed ERP outage, presigned URL + SSRF guard, schemas, HMAC, evals | **14 tests** ✅ |
+| Operator UI (`apps/web`) | `vue-tsc` + Vite 6 | Strict TypeScript check + production SPA bundle (Light Paper & Dark Graphite themes) | **Build passing** ✅ |
 | Golden dataset (`apps/ai-engine/evals`) | Eval runner | 18 synthetic PDFs, CI quality gate | **100%** ✅ |
 
 ### API test & security suite
@@ -125,12 +139,15 @@ Full breakdown: [`apps/ai-engine/evals/eval_report.md`](apps/ai-engine/evals/eva
 ```text
 auditgate/
 ├── apps/
+│   ├── web/                 # Vue 3 + Pinia + Tailwind v4 Operator Console & HITL PR-Diff UI
 │   ├── erp-api/laravel/     # Core ERP, S3/local storage, queues, Tool API & webhooks (PHP 8.3 / Laravel 13)
 │   └── ai-engine/           # FastAPI audit service, tenacity resilience, ERP tools & evals (Python 3.12)
 ├── docs/
-│   └── API_TESTING.md       # API test & security report with captured logs
+│   ├── API_TESTING.md       # API test & security report with captured logs
+│   ├── FRONTEND_DESIGN_SPEC.md # Eye-comfort Nude/Graphite design tokens & screen architecture
+│   └── design/              # Reference UI mockups (Home & HITL Detail in Light/Dark modes)
 ├── docker-compose.yml       # MySQL 8, Redis 7, MinIO (S3) + auto-bucket init, and AI Engine
-└── .github/workflows/ci.yml # PHPUnit + Pytest + evals gate
+└── .github/workflows/ci.yml # PHPUnit + Pytest + Evals gate + Vue/TS production build
 ```
 
 ---
@@ -150,8 +167,8 @@ cp .env.example .env && php artisan key:generate
 # Set DB_* (MySQL), INTERNAL_API_TOKEN, WEBHOOK_HMAC_SECRET and AI_ENGINE_URL=http://127.0.0.1:8001
 # Optional cloud storage mode: set INVOICES_DISK=s3 + MinIO/S3 AWS_* variables
 composer install
-php artisan migrate --seed       # 10 vendors + 25 purchase orders
-php artisan test                 # 18 tests
+php artisan migrate --seed       # 10 vendors, 25 POs + 5 realistic demo audit runs
+php artisan test                 # 23 tests / 165 assertions
 ```
 
 ### 2. AI Audit Engine (FastAPI)
@@ -164,7 +181,14 @@ python evals/generate_dataset.py # generates the 18 golden PDFs
 python evals/run_evals.py        # runs the benchmark
 ```
 
-### 3. End-to-end flow (3 terminals)
+### 3. Operator Frontend (Vue 3 + Tailwind)
+```bash
+cd apps/web
+npm install
+npm run dev                      # http://localhost:5173 (proxies /api -> :8000)
+```
+
+### 4. End-to-end flow (4 terminals)
 ```bash
 # Terminal 1 — ERP API
 cd apps/erp-api/laravel && php artisan serve --port=8000
@@ -172,6 +196,8 @@ cd apps/erp-api/laravel && php artisan serve --port=8000
 cd apps/erp-api/laravel && php artisan queue:work
 # Terminal 3 — AI Engine
 cd apps/ai-engine && .venv/bin/uvicorn app.main:app --port 8001 --reload
+# Terminal 4 — Operator UI
+cd apps/web && npm run dev
 ```
 
 Upload a sample invoice (price-inflation case from the golden dataset):
